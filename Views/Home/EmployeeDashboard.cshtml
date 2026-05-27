@@ -1,0 +1,187 @@
+@model HRManagementSystem.Models.ViewModels.EmployeeProfileViewModel
+@{
+    ViewData["Title"] = "Employee Dashboard";
+}
+
+<!-- Welcome Card -->
+<div class="card mb-2">
+    <div class="card-body">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div class="user-avatar" style="width: 60px; height: 60px; font-size: 1.5rem;">
+                    @Model.Employee?.FirstName.Substring(0, 1)@Model.Employee?.LastName.Substring(0, 1)
+                </div>
+                <div>
+                    <h2 style="margin-bottom: 0.25rem;">Welcome, @Model.Employee?.FirstName!</h2>
+                    <p class="text-muted mb-0">@Model.Employee?.Department?.Name</p>
+                </div>
+            </div>
+            <div class="text-muted">
+                <i class="fas fa-calendar"></i> @DateTime.Now.ToString("dddd, MMMM dd, yyyy")
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.TotalPresent</div>
+            <div class="stat-label">Days Present</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon danger">
+            <i class="fas fa-times-circle"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.TotalAbsent</div>
+            <div class="stat-label">Days Absent</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <i class="fas fa-calendar-minus"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.TotalLeavesTaken</div>
+            <div class="stat-label">Leaves Taken</div>
+        </div>
+    </div>
+
+    <div class="stat-card">
+        <div class="stat-icon @(Model.TodayAttendance != null ? "success" : "secondary")">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">@(Model.TodayAttendance?.Status ?? "Not Marked")</div>
+            <div class="stat-label">Today's Status</div>
+        </div>
+    </div>
+</div>
+
+<!-- Today's Attendance Action -->
+<div class="card mb-2">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-clock"></i> Today's Attendance</h3>
+    </div>
+    <div class="card-body">
+        @if (Model.TodayAttendance == null)
+        {
+            <div style="text-align: center; padding: 1rem;">
+                <p class="text-muted mb-2">You haven't marked your attendance today.</p>
+                <form asp-action="Mark" asp-controller="Attendance" method="post">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-check"></i> Mark Attendance Now
+                    </button>
+                </form>
+            </div>
+        }
+        else
+        {
+            <div style="display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));">
+                <div>
+                    <label class="form-label text-muted">Status</label>
+                    <p style="margin: 0;">
+                        <span
+                            class="badge @(Model.TodayAttendance.Status == "Present" ? "badge-success" : "badge-warning")">
+                            @Model.TodayAttendance.Status
+                        </span>
+                    </p>
+                </div>
+                <div>
+                    <label class="form-label text-muted">Check In</label>
+                    <p style="margin: 0; font-weight: 600;">@Model.TodayAttendance.CheckInTime?.ToString(@"hh\:mm\:ss")</p>
+                </div>
+                <div>
+                    <label class="form-label text-muted">Check Out</label>
+                    @if (Model.TodayAttendance.CheckOutTime.HasValue)
+                    {
+                        <p style="margin: 0; font-weight: 600;">@Model.TodayAttendance.CheckOutTime?.ToString(@"hh\:mm\:ss")</p>
+                    }
+                    else
+                    {
+                        <form asp-action="CheckOut" asp-controller="Attendance" method="post" style="margin: 0;">
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="fas fa-sign-out-alt"></i> Check Out
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card mb-2">
+    <div class="card-body">
+        <div class="btn-group" style="flex-wrap: wrap;">
+            <a href="@Url.Action("Apply", "Leave")" class="btn btn-primary">
+                <i class="fas fa-paper-plane"></i> Apply for Leave
+            </a>
+            <a href="@Url.Action("History", "Attendance")" class="btn btn-outline">
+                <i class="fas fa-history"></i> Attendance History
+            </a>
+            <a href="@Url.Action("MyLeaves", "Leave")" class="btn btn-outline">
+                <i class="fas fa-calendar-minus"></i> My Leaves
+            </a>
+            <a href="@Url.Action("Profile", "Account")" class="btn btn-outline">
+                <i class="fas fa-user"></i> My Profile
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Leave Requests -->
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-calendar-minus"></i> My Recent Leave Requests</h3>
+        <a href="@Url.Action("MyLeaves", "Leave")" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        @if (Model.RecentLeaveRequests?.Any() == true)
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Dates</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var leave in Model.RecentLeaveRequests)
+                        {
+                            <tr>
+                                <td>@leave.LeaveType</td>
+                                <td>@leave.StartDate.ToString("MMM dd") - @leave.EndDate.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <span
+                                        class="badge @(leave.Status == "Approved" ? "badge-success" : leave.Status == "Rejected" ? "badge-danger" : "badge-warning")">
+                                        @leave.Status
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state" style="padding: 2rem;">
+                <i class="fas fa-calendar-check"></i>
+                <p>No leave requests yet</p>
+                <a href="@Url.Action("Apply", "Leave")" class="btn btn-primary btn-sm">Apply for Leave</a>
+            </div>
+        }
+    </div>
+</div>

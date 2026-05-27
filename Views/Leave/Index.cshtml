@@ -1,0 +1,215 @@
+@model IEnumerable<HRManagementSystem.Models.LeaveRequest>
+
+@{
+    ViewData["Title"] = "Leave Requests";
+}
+
+<div class="page-header">
+    <div class="page-header-content">
+        <h1>
+            <i class="fas fa-calendar-alt"></i>
+            Leave Requests
+        </h1>
+        <p>Manage and approve employee leave requests</p>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">
+            <i class="fas fa-list"></i>
+            All Leave Requests
+        </h3>
+        <div class="card-actions">
+            <div class="filter-group">
+                <label>Filter by Status:</label>
+                <select id="statusFilter" class="form-control" onchange="filterByStatus()">
+                    <option value="">All</option>
+                    <option value="Pending">Pending</option>
+                    <option value="Approved">Approved</option>
+                    <option value="Rejected">Rejected</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="card-body">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table" id="leaveTable">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Leave Type</th>
+                            <th>From</th>
+                            <th>To</th>
+                            <th>Days</th>
+                            <th>Status</th>
+                            <th>Applied On</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var days = (item.EndDate - item.StartDate).Days + 1;
+                            <tr data-status="@item.Status">
+                                <td>
+                                    <div class="employee-info">
+                                        <div class="avatar avatar-sm">
+                                            @(item.Employee?.FirstName?.Substring(0, 1))@(item.Employee?.LastName?.Substring(0, 1))
+                                        </div>
+                                        <span>@item.Employee?.FirstName @item.Employee?.LastName</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="badge badge-info">@item.LeaveType</span>
+                                </td>
+                                <td>@item.StartDate.ToString("MMM dd, yyyy")</td>
+                                <td>@item.EndDate.ToString("MMM dd, yyyy")</td>
+                                <td>@days day(s)</td>
+                                <td>
+                                    @if (item.Status == "Pending")
+                                    {
+                                        <span class="badge badge-warning">Pending</span>
+                                    }
+                                    else if (item.Status == "Approved")
+                                    {
+                                        <span class="badge badge-success">Approved</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge badge-danger">Rejected</span>
+                                    }
+                                </td>
+                                <td>@item.AppliedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a asp-action="Details" asp-route-id="@item.LeaveRequestId" class="btn btn-sm btn-outline-primary" title="View Details">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        @if (item.Status == "Pending")
+                                        {
+                                            <form asp-action="Approve" asp-route-id="@item.LeaveRequestId" method="post" style="display: inline;">
+                                                <button type="submit" class="btn btn-sm btn-success" title="Approve" onclick="return confirm('Approve this leave request?');">
+                                                    <i class="fas fa-check"></i>
+                                                </button>
+                                            </form>
+                                            <form asp-action="Reject" asp-route-id="@item.LeaveRequestId" method="post" style="display: inline;">
+                                                <button type="submit" class="btn btn-sm btn-danger" title="Reject" onclick="return confirm('Reject this leave request?');">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-calendar-times"></i>
+                <h4>No Leave Requests</h4>
+                <p>There are no leave requests to display.</p>
+            </div>
+        }
+    </div>
+</div>
+
+<!-- Mobile Cards View -->
+<div class="mobile-cards d-md-none">
+    @foreach (var item in Model)
+    {
+        var days = (item.EndDate - item.StartDate).Days + 1;
+        <div class="mobile-card" data-status="@item.Status">
+            <div class="mobile-card-header">
+                <div class="employee-info">
+                    <div class="avatar avatar-sm">
+                        @(item.Employee?.FirstName?.Substring(0, 1))@(item.Employee?.LastName?.Substring(0, 1))
+                    </div>
+                    <div>
+                        <strong>@item.Employee?.FirstName @item.Employee?.LastName</strong>
+                        <small class="text-muted d-block">@item.LeaveType</small>
+                    </div>
+                </div>
+                @if (item.Status == "Pending")
+                {
+                    <span class="badge badge-warning">Pending</span>
+                }
+                else if (item.Status == "Approved")
+                {
+                    <span class="badge badge-success">Approved</span>
+                }
+                else
+                {
+                    <span class="badge badge-danger">Rejected</span>
+                }
+            </div>
+            <div class="mobile-card-body">
+                <div class="info-row">
+                    <span class="label">Duration:</span>
+                    <span>@item.StartDate.ToString("MMM dd") - @item.EndDate.ToString("MMM dd, yyyy") (@days days)</span>
+                </div>
+                <div class="info-row">
+                    <span class="label">Applied:</span>
+                    <span>@item.AppliedAt.ToString("MMM dd, yyyy")</span>
+                </div>
+                @if (!string.IsNullOrEmpty(item.Reason))
+                {
+                    <div class="info-row">
+                        <span class="label">Reason:</span>
+                        <span>@item.Reason</span>
+                    </div>
+                }
+            </div>
+            <div class="mobile-card-actions">
+                <a asp-action="Details" asp-route-id="@item.LeaveRequestId" class="btn btn-sm btn-outline-primary">
+                    <i class="fas fa-eye"></i> View
+                </a>
+                @if (item.Status == "Pending")
+                {
+                    <form asp-action="Approve" asp-route-id="@item.LeaveRequestId" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Approve this leave request?');">
+                            <i class="fas fa-check"></i> Approve
+                        </button>
+                    </form>
+                    <form asp-action="Reject" asp-route-id="@item.LeaveRequestId" method="post" style="display: inline;">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Reject this leave request?');">
+                            <i class="fas fa-times"></i> Reject
+                        </button>
+                    </form>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        function filterByStatus() {
+            var status = document.getElementById('statusFilter').value;
+            var rows = document.querySelectorAll('#leaveTable tbody tr');
+            var cards = document.querySelectorAll('.mobile-card');
+            
+            rows.forEach(function(row) {
+                if (status === '' || row.getAttribute('data-status') === status) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+            
+            cards.forEach(function(card) {
+                if (status === '' || card.getAttribute('data-status') === status) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+        }
+    </script>
+}

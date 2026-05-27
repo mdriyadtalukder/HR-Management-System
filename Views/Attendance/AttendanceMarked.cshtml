@@ -1,0 +1,69 @@
+@model Attendance
+@{
+    ViewData["Title"] = "Attendance Marked";
+}
+
+<div style="max-width: 500px;">
+    <div class="card">
+        <div class="card-header" style="background: rgba(22, 163, 74, 0.1);">
+            <h2 class="card-title text-success"><i class="fas fa-check-circle"></i> Attendance Already Marked</h2>
+        </div>
+        <div class="card-body">
+            <div style="text-align: center; padding: 1rem;">
+                <div style="font-size: 4rem; color: var(--success-color); margin-bottom: 1rem;">
+                    <i class="fas fa-calendar-check"></i>
+                </div>
+                <h3>You have already marked attendance for today!</h3>
+            </div>
+            
+            <div style="background: var(--light-bg); padding: 1rem; border-radius: 0.5rem; margin: 1rem 0;">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label text-muted">Status</label>
+                        <p style="margin: 0;">
+                            <span class="badge @(Model.Status == "Present" ? "badge-success" : "badge-warning")">
+                                @Model.Status
+                            </span>
+                        </p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-muted">Date</label>
+                        <p style="margin: 0; font-weight: 500;">@Model.Date.ToString("MMMM dd, yyyy")</p>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label text-muted">Check In Time</label>
+                        <p style="margin: 0; font-weight: 500;">@Model.CheckInTime?.ToString(@"hh\:mm\:ss")</p>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label text-muted">Check Out Time</label>
+                        @if (Model.CheckOutTime.HasValue)
+                        {
+                            <p style="margin: 0; font-weight: 500;">@Model.CheckOutTime?.ToString(@"hh\:mm\:ss")</p>
+                        }
+                        else
+                        {
+                            <form asp-action="CheckOut" method="post" style="margin: 0;">
+                                <button type="submit" class="btn btn-sm btn-primary">
+                                    <i class="fas fa-sign-out-alt"></i> Check Out Now
+                                </button>
+                            </form>
+                        }
+                    </div>
+                </div>
+                @if (!string.IsNullOrEmpty(Model.Remarks))
+                {
+                    <div class="form-group mb-0">
+                        <label class="form-label text-muted">Remarks</label>
+                        <p style="margin: 0;">@Model.Remarks</p>
+                    </div>
+                }
+            </div>
+            
+            <a href="@Url.Action("Index", "Home")" class="btn btn-primary btn-block">
+                <i class="fas fa-home"></i> Go to Dashboard
+            </a>
+        </div>
+    </div>
+</div>

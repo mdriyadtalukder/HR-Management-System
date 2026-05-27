@@ -1,0 +1,12 @@
+@{
+    ViewData["Title"] = "Access Denied";
+}
+
+<div class="empty-state">
+    <i class="fas fa-ban text-danger"></i>
+    <h3>Access Denied</h3>
+    <p>You do not have permission to access this page.</p>
+    <a href="@Url.Action("Index", "Home")" class="btn btn-primary">
+        <i class="fas fa-home"></i> Go to Dashboard
+    </a>
+</div>

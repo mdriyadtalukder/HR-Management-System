@@ -1,0 +1,41 @@
+@model HRManagementSystem.Models.ViewModels.AttendanceMarkViewModel
+@{
+    ViewData["Title"] = "Mark Attendance";
+}
+
+<div style="max-width: 500px;">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title"><i class="fas fa-clock"></i> Mark Attendance</h2>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-info">
+                <i class="fas fa-info-circle"></i>
+                Today's Date: <strong>@DateTime.Today.ToString("dddd, MMMM dd, yyyy")</strong>
+                <br>Current Time: <strong id="current-time">@DateTime.Now.ToString("hh:mm:ss tt")</strong>
+            </div>
+
+            <form asp-action="Mark" method="post">
+                <div class="form-group">
+                    <label class="form-label">Remarks (Optional)</label>
+                    <textarea name="Remarks" class="form-control" rows="2"
+                              placeholder="Any notes for today..."></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-success btn-lg btn-block">
+                    <i class="fas fa-check"></i> Mark Present
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString();
+        }
+        setInterval(updateTime, 1000);
+    </script>
+}

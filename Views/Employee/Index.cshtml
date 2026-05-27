@@ -1,0 +1,148 @@
+@model List<Employee>
+@{
+    ViewData["Title"] = "Employees";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-users"></i> Employees</h2>
+        <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Add Employee
+        </a>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card-body" style="border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+        <form method="get" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
+            <div class="form-group mb-0" style="flex: 1; min-width: 200px;">
+                <label class="form-label">Search</label>
+                <input type="text" name="searchString" value="@ViewBag.SearchString" class="form-control" placeholder="Name or email..." />
+            </div>
+            <div class="form-group mb-0" style="min-width: 180px;">
+                <label class="form-label">Department</label>
+                <select name="departmentId" class="form-control form-select">
+                    <option value="">All Departments</option>
+                    @foreach (var dept in (SelectList)ViewBag.Departments)
+                    {
+                        <option value="@dept.Value" selected="@(dept.Value == ViewBag.DepartmentId?.ToString())">@dept.Text</option>
+                    }
+                </select>
+            </div>
+            <div class="btn-group">
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-search"></i> Search
+                </button>
+                <a href="@Url.Action("Index")" class="btn btn-outline">Clear</a>
+            </div>
+        </form>
+    </div>
+    
+    <div class="card-body" style="padding: 0;">
+        @if (Model.Any())
+        {
+            <!-- Desktop Table -->
+            <div class="table-responsive hidden-mobile">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Role</th>
+                            <th>Hire Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var emp in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <div class="user-avatar" style="width: 36px; height: 36px; font-size: 0.8rem;">
+                                            @emp.FirstName.Substring(0, 1)@emp.LastName.Substring(0, 1)
+                                        </div>
+                                        <div>
+                                            <div style="font-weight: 500;">@emp.FullName</div>
+                                            <div class="text-muted" style="font-size: 0.75rem;">@emp.Phone</div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>@emp.Email</td>
+                                <td>@emp.Department?.Name</td>
+                                <td>
+                                    <span class="badge @(emp.Role == "Admin" ? "badge-primary" : "badge-secondary")">
+                                        @emp.Role
+                                    </span>
+                                </td>
+                                <td>@emp.HireDate.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="@Url.Action("Details", new { id = emp.EmployeeId })" class="btn btn-sm btn-outline" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="@Url.Action("Edit", new { id = emp.EmployeeId })" class="btn btn-sm btn-outline" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="@Url.Action("Delete", new { id = emp.EmployeeId })" class="btn btn-sm btn-outline" style="color: var(--danger-color);" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Mobile Cards -->
+            <div class="hidden-desktop" style="padding: 1rem;">
+                @foreach (var emp in Model)
+                {
+                    <div class="mobile-table-card">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-color);">
+                            <div class="user-avatar" style="width: 40px; height: 40px;">
+                                @emp.FirstName.Substring(0, 1)@emp.LastName.Substring(0, 1)
+                            </div>
+                            <div>
+                                <div style="font-weight: 600;">@emp.FullName</div>
+                                <div class="text-muted" style="font-size: 0.8rem;">@emp.Email</div>
+                            </div>
+                        </div>
+                        <div class="card-row">
+                            <span class="label">Department</span>
+                            <span class="value">@emp.Department?.Name</span>
+                        </div>
+                        <div class="card-row">
+                            <span class="label">Role</span>
+                            <span class="badge @(emp.Role == "Admin" ? "badge-primary" : "badge-secondary")">@emp.Role</span>
+                        </div>
+                        <div class="card-row">
+                            <span class="label">Hire Date</span>
+                            <span class="value">@emp.HireDate.ToString("MMM dd, yyyy")</span>
+                        </div>
+                        <div class="btn-group mt-2" style="justify-content: flex-end;">
+                            <a href="@Url.Action("Details", new { id = emp.EmployeeId })" class="btn btn-sm btn-outline">View</a>
+                            <a href="@Url.Action("Edit", new { id = emp.EmployeeId })" class="btn btn-sm btn-primary">Edit</a>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-users"></i>
+                <h3>No Employees Found</h3>
+                <p>Try adjusting your search or add a new employee.</p>
+                <a href="@Url.Action("Create")" class="btn btn-primary">
+                    <i class="fas fa-plus"></i> Add Employee
+                </a>
+            </div>
+        }
+    </div>
+    
+    <div class="card-footer">
+        <span class="text-muted">Total: @Model.Count employees</span>
+    </div>
+</div>

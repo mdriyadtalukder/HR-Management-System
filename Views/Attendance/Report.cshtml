@@ -1,0 +1,124 @@
+@model List<Employee>
+@{
+    ViewData["Title"] = "Attendance Report";
+    var selectedMonth = (int)ViewBag.SelectedMonth;
+    var selectedYear = (int)ViewBag.SelectedYear;
+}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-chart-bar"></i> Monthly Attendance Report</h2>
+        <button onclick="window.print()" class="btn btn-outline btn-sm no-print">
+            <i class="fas fa-print"></i> Print
+        </button>
+    </div>
+    
+    <!-- Filters -->
+    <div class="card-body no-print" style="border-bottom: 1px solid var(--border-color);">
+        <form method="get" style="display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: flex-end;">
+            <div class="form-group mb-0">
+                <label class="form-label">Month</label>
+                <select name="month" class="form-control form-select">
+                    @for (int m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(m == selectedMonth)">
+                            @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                        </option>
+                    }
+                </select>
+            </div>
+            <div class="form-group mb-0">
+                <label class="form-label">Year</label>
+                <select name="year" class="form-control form-select">
+                    @for (int y = DateTime.Today.Year; y >= DateTime.Today.Year - 2; y--)
+                    {
+                        <option value="@y" selected="@(y == selectedYear)">@y</option>
+                    }
+                </select>
+            </div>
+            <div class="form-group mb-0">
+                <label class="form-label">Department</label>
+                <select name="departmentId" class="form-control form-select">
+                    <option value="">All Departments</option>
+                    @foreach (var dept in (SelectList)ViewBag.Departments)
+                    {
+                        <option value="@dept.Value" selected="@(dept.Value == ViewBag.DepartmentId?.ToString())">@dept.Text</option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">
+                <i class="fas fa-filter"></i> Generate Report
+            </button>
+        </form>
+    </div>
+    
+    <div class="card-body" style="padding: 0;">
+        @if (Model.Any())
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Employee</th>
+                            <th>Department</th>
+                            <th class="text-center">Present</th>
+                            <th class="text-center">Absent</th>
+                            <th class="text-center">Late</th>
+                            <th class="text-center">Half Day</th>
+                            <th class="text-center">Total</th>
+                            <th class="text-center">%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var emp in Model)
+                        {
+                            var present = emp.Attendances?.Count(a => a.Status == "Present") ?? 0;
+                            var absent = emp.Attendances?.Count(a => a.Status == "Absent") ?? 0;
+                            var late = emp.Attendances?.Count(a => a.Status == "Late") ?? 0;
+                            var halfDay = emp.Attendances?.Count(a => a.Status == "HalfDay") ?? 0;
+                            var total = emp.Attendances?.Count() ?? 0;
+                            var percentage = total > 0 ? Math.Round((double)(present + late) / total * 100, 1) : 0;
+                            
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.75rem;">
+                                            @emp.FirstName.Substring(0, 1)@emp.LastName.Substring(0, 1)
+                                        </div>
+                                        @emp.FullName
+                                    </div>
+                                </td>
+                                <td>@emp.Department?.Name</td>
+                                <td class="text-center"><span class="badge badge-success">@present</span></td>
+                                <td class="text-center"><span class="badge badge-danger">@absent</span></td>
+                                <td class="text-center"><span class="badge badge-warning">@late</span></td>
+                                <td class="text-center"><span class="badge badge-info">@halfDay</span></td>
+                                <td class="text-center"><strong>@total</strong></td>
+                                <td class="text-center">
+                                    <span class="badge @(percentage >= 90 ? "badge-success" : percentage >= 70 ? "badge-warning" : "badge-danger")">
+                                        @percentage%
+                                    </span>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <i class="fas fa-chart-bar"></i>
+                <h3>No Data Available</h3>
+                <p>No attendance records found for the selected period.</p>
+            </div>
+        }
+    </div>
+    
+    <div class="card-footer">
+        <span class="text-muted">
+            Report for @System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(selectedMonth) @selectedYear
+            | Total Employees: @Model.Count
+        </span>
+    </div>
+</div>

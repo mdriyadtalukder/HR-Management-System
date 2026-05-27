@@ -1,0 +1,172 @@
+@model List<HRManagementSystem.Models.LeaveRequest>
+
+@{
+    ViewData["Title"] = "Pending Leave Requests";
+}
+
+<div class="page-header">
+    <div class="header-left">
+        <h2><i class="fas fa-hourglass-half"></i> Pending Leave Requests</h2>
+        <p class="text-muted">Review and process employee leave requests</p>
+    </div>
+    <div class="header-actions">
+        <a href="@Url.Action("Index", "Leave")" class="btn btn-secondary">
+            <i class="fas fa-list"></i>
+            <span>All Requests</span>
+        </a>
+    </div>
+</div>
+
+@if (!Model.Any())
+{
+    <div class="empty-state">
+        <i class="fas fa-check-circle"></i>
+        <h3>No Pending Requests</h3>
+        <p>All leave requests have been processed</p>
+    </div>
+}
+else
+{
+    <div class="alert alert-info">
+        <i class="fas fa-info-circle"></i>
+        <strong>@Model.Count</strong> pending request(s) require your attention
+    </div>
+
+    <!-- Desktop Table View -->
+    <div class="table-responsive hidden-mobile">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Employee</th>
+                    <th>Department</th>
+                    <th>Leave Type</th>
+                    <th>Duration</th>
+                    <th>Days</th>
+                    <th>Applied On</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var leave in Model)
+                {
+                    var days = (leave.EndDate - leave.StartDate).Days + 1;
+                    <tr>
+                        <td>
+                            <div class="employee-info">
+                                <div class="avatar avatar-sm">@leave.Employee?.FirstName?.Substring(0,
+                                                                1)@leave.Employee?.LastName?.Substring(0, 1)</div>
+                                    <div>
+                                        <div class="fw-medium">@leave.Employee?.FirstName @leave.Employee?.LastName</div>
+                                        <small class="text-muted">@leave.Employee?.Email</small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>@leave.Employee?.Department?.Name</td>
+                            <td>
+                                <span class="badge badge-info">@leave.LeaveType</span>
+                            </td>
+                            <td>
+                                @leave.StartDate.ToString("MMM dd") - @leave.EndDate.ToString("MMM dd, yyyy")
+                            </td>
+                            <td><strong>@days</strong> day(s)</td>
+                            <td>@leave.AppliedAt.ToString("MMM dd, yyyy")</td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="@Url.Action("Details", new { id = leave.LeaveRequestId })"
+                                       class="btn btn-sm btn-secondary" title="View Details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <form asp-action="Approve" asp-route-id="@leave.LeaveRequestId" method="post"
+                                          style="display: inline;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-success" title="Approve"
+                                                onclick="return confirm('Approve this leave request?')">
+                                            <i class="fas fa-check"></i>
+                                        </button>
+                                    </form>
+                                    <form asp-action="Reject" asp-route-id="@leave.LeaveRequestId" method="post"
+                                          style="display: inline;">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-danger" title="Reject"
+                                                onclick="return confirm('Reject this leave request?')">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Mobile Card View -->
+        <div class="mobile-cards hidden-desktop">
+            @foreach (var leave in Model)
+            {
+                var days = (leave.EndDate - leave.StartDate).Days + 1;
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-start mb-3">
+                            <div class="employee-info">
+                                <div class="avatar">@leave.Employee?.FirstName?.Substring(0,
+                                                            1)@leave.Employee?.LastName?.Substring(0, 1)</div>
+                                    <div>
+                                        <div class="fw-bold">@leave.Employee?.FirstName @leave.Employee?.LastName</div>
+                                        <small class="text-muted">@leave.Employee?.Department?.Name</small>
+                                    </div>
+                                </div>
+                                <span class="badge badge-info">@leave.LeaveType</span>
+                            </div>
+
+                            <div class="info-grid mb-3">
+                                <div class="info-item">
+                                    <span class="info-label">From</span>
+                                    <span class="info-value">@leave.StartDate.ToString("MMM dd, yyyy")</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">To</span>
+                                    <span class="info-value">@leave.EndDate.ToString("MMM dd, yyyy")</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Duration</span>
+                                    <span class="info-value">@days day(s)</span>
+                                </div>
+                                <div class="info-item">
+                                    <span class="info-label">Applied</span>
+                                    <span class="info-value">@leave.AppliedAt.ToString("MMM dd")</span>
+                                </div>
+                            </div>
+
+                            @if (!string.IsNullOrEmpty(leave.Reason))
+                            {
+                                <div class="mb-3">
+                                    <small class="text-muted d-block">Reason:</small>
+                                    <p class="mb-0">@leave.Reason</p>
+                                </div>
+                            }
+
+                            <div class="card-actions">
+                                <a href="@Url.Action("Details", new { id = leave.LeaveRequestId })" class="btn btn-sm btn-secondary">
+                                    <i class="fas fa-eye"></i> Details
+                                </a>
+                                <form asp-action="Approve" asp-route-id="@leave.LeaveRequestId" method="post" style="display: inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success"
+                                            onclick="return confirm('Approve this leave request?')">
+                                        <i class="fas fa-check"></i> Approve
+                                    </button>
+                                </form>
+                                <form asp-action="Reject" asp-route-id="@leave.LeaveRequestId" method="post" style="display: inline;">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-danger"
+                                            onclick="return confirm('Reject this leave request?')">
+                                        <i class="fas fa-times"></i> Reject
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        }

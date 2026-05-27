@@ -1,0 +1,219 @@
+@model HRManagementSystem.Models.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<!-- Stats Grid -->
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <i class="fas fa-users"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.TotalEmployees</div>
+            <div class="stat-label">Total Employees</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="fas fa-user-check"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.PresentToday</div>
+            <div class="stat-label">Present Today</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon danger">
+            <i class="fas fa-user-times"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.AbsentToday</div>
+            <div class="stat-label">Absent / Not Marked</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <i class="fas fa-clock"></i>
+        </div>
+        <div class="stat-content">
+            <div class="stat-value">@Model.PendingLeaveRequests</div>
+            <div class="stat-label">Pending Leaves</div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="card mb-2">
+    <div class="card-body">
+        <div class="btn-group" style="flex-wrap: wrap;">
+            <a href="@Url.Action("Create", "Employee")" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i> Add Employee
+            </a>
+            <a href="@Url.Action("Index", "Attendance")" class="btn btn-success">
+                <i class="fas fa-calendar-check"></i> View Attendance
+            </a>
+            <a href="@Url.Action("Pending", "Leave")" class="btn btn-warning">
+                <i class="fas fa-clipboard-list"></i> Pending Leaves (@Model.PendingLeaveRequests)
+            </a>
+            <a href="@Url.Action("Report", "Attendance")" class="btn btn-outline">
+                <i class="fas fa-chart-bar"></i> Reports
+            </a>
+        </div>
+    </div>
+</div>
+
+<div style="display: grid; gap: 1rem; grid-template-columns: 1fr;">
+    @* Desktop: side by side *@
+    <style>
+        @@media (min-width: 1024px) {
+            .dashboard-grid { grid-template-columns: 1fr 1fr !important; }
+        }
+    </style>
+    <div class="dashboard-grid" style="display: grid; gap: 1rem;">
+        <!-- Pending Leave Requests -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-clipboard-list"></i> Pending Leave Requests</h3>
+                <a href="@Url.Action("Pending", "Leave")" class="btn btn-sm btn-outline">View All</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                @if (Model.RecentLeaveRequests?.Any() == true)
+                {
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Type</th>
+                                    <th>Dates</th>
+                                    <th>Action</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var leave in Model.RecentLeaveRequests)
+                                {
+                                    <tr>
+                                        <td>@leave.Employee?.FullName</td>
+                                        <td><span class="badge badge-info">@leave.LeaveType</span></td>
+                                        <td>@leave.StartDate.ToString("MMM dd") - @leave.EndDate.ToString("MMM dd")</td>
+                                        <td>
+                                            <a href="@Url.Action("Details", "Leave", new { id = leave.LeaveRequestId })" class="btn btn-sm btn-outline">
+                                                Review
+                                            </a>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state" style="padding: 2rem;">
+                        <i class="fas fa-check-circle text-success"></i>
+                        <p>No pending leave requests</p>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Today's Attendance -->
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title"><i class="fas fa-calendar-check"></i> Today's Attendance</h3>
+                <a href="@Url.Action("Index", "Attendance")" class="btn btn-sm btn-outline">View All</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                @if (Model.TodayAttendance?.Any() == true)
+                {
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Status</th>
+                                    <th>Check In</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var att in Model.TodayAttendance)
+                                {
+                                    <tr>
+                                        <td>@att.Employee?.FullName</td>
+                                        <td>
+                                            <span class="badge @(att.Status == "Present" ? "badge-success" : att.Status == "Absent" ? "badge-danger" : "badge-warning")">
+                                                @att.Status
+                                            </span>
+                                        </td>
+                                        <td>@att.CheckInTime?.ToString(@"hh\:mm")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <div class="empty-state" style="padding: 2rem;">
+                        <i class="fas fa-calendar-times"></i>
+                        <p>No attendance marked yet today</p>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Employees -->
+<div class="card mt-2">
+    <div class="card-header">
+        <h3 class="card-title"><i class="fas fa-user-plus"></i> Recent Employees</h3>
+        <a href="@Url.Action("Index", "Employee")" class="btn btn-sm btn-outline">View All</a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        @if (Model.RecentEmployees?.Any() == true)
+        {
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Department</th>
+                            <th>Hire Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var emp in Model.RecentEmployees)
+                        {
+                            <tr data-href="@Url.Action("Details", "Employee", new { id = emp.EmployeeId })">
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <div class="user-avatar" style="width: 32px; height: 32px; font-size: 0.75rem;">
+                                            @emp.FirstName.Substring(0, 1)@emp.LastName.Substring(0, 1)
+                                        </div>
+                                        @emp.FullName
+                                    </div>
+                                </td>
+                                <td>@emp.Email</td>
+                                <td>@emp.Department?.Name</td>
+                                <td>@emp.HireDate.ToString("MMM dd, yyyy")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state" style="padding: 2rem;">
+                <i class="fas fa-users"></i>
+                <p>No employees found</p>
+            </div>
+        }
+    </div>
+</div>

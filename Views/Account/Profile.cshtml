@@ -1,0 +1,61 @@
+@model Employee
+@{
+    ViewData["Title"] = "My Profile";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-user"></i> My Profile</h2>
+        <a href="@Url.Action("ChangePassword")" class="btn btn-outline btn-sm">
+            <i class="fas fa-key"></i> Change Password
+        </a>
+    </div>
+    <div class="card-body">
+        <div style="display: grid; gap: 1.5rem;">
+            <!-- Profile Header -->
+            <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color);">
+                <div class="user-avatar" style="width: 80px; height: 80px; font-size: 2rem;">
+                    @Model.FirstName.Substring(0, 1)@Model.LastName.Substring(0, 1)
+                </div>
+                <div>
+                    <h3 style="margin-bottom: 0.25rem;">@Model.FullName</h3>
+                    <p class="text-muted mb-0">@Model.Department?.Name</p>
+                    <span class="badge @(Model.Role == "Admin" ? "badge-primary" : "badge-secondary")">@Model.Role</span>
+                </div>
+            </div>
+            
+            <!-- Profile Details -->
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label text-muted">Email</label>
+                    <p style="margin: 0; font-weight: 500;">@Model.Email</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label text-muted">Phone</label>
+                    <p style="margin: 0; font-weight: 500;">@(Model.Phone ?? "Not specified")</p>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label text-muted">Date of Birth</label>
+                    <p style="margin: 0; font-weight: 500;">@(Model.DateOfBirth?.ToString("MMMM dd, yyyy") ?? "Not specified")</p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label text-muted">Hire Date</label>
+                    <p style="margin: 0; font-weight: 500;">@Model.HireDate.ToString("MMMM dd, yyyy")</p>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">Address</label>
+                <p style="margin: 0; font-weight: 500;">@(Model.Address ?? "Not specified")</p>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label text-muted">Department</label>
+                <p style="margin: 0; font-weight: 500;">@Model.Department?.Name</p>
+            </div>
+        </div>
+    </div>
+</div>

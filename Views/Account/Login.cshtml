@@ -1,0 +1,52 @@
+@model HRManagementSystem.Models.ViewModels.LoginViewModel
+@{
+    ViewData["Title"] = "Login";
+    Layout = "_Layout";
+}
+
+<div class="auth-container">
+    <div class="auth-card">
+        <div class="auth-logo">
+            <i class="fas fa-users-cog"></i>
+            <h1>HR Management</h1>
+            <p class="text-muted">Sign in to your account</p>
+        </div>
+        
+        <form asp-action="Login" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger" style="display: @(ViewContext.ModelState.ErrorCount > 0 ? "flex" : "none")"></div>
+            
+            <div class="form-group">
+                <label asp-for="Email" class="form-label">Email Address</label>
+                <div style="position: relative;">
+                    <i class="fas fa-envelope" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                    <input asp-for="Email" class="form-control" style="padding-left: 40px;" placeholder="Enter your email" autofocus />
+                </div>
+                <span asp-validation-for="Email" class="invalid-feedback"></span>
+            </div>
+            
+            <div class="form-group">
+                <label asp-for="Password" class="form-label">Password</label>
+                <div style="position: relative;">
+                    <i class="fas fa-lock" style="position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-secondary);"></i>
+                    <input asp-for="Password" class="form-control" style="padding-left: 40px;" placeholder="Enter your password" />
+                </div>
+                <span asp-validation-for="Password" class="invalid-feedback"></span>
+            </div>
+            
+            <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+                <input asp-for="RememberMe" type="checkbox" id="RememberMe" style="width: 16px; height: 16px;" />
+                <label asp-for="RememberMe" style="margin: 0; font-weight: normal;">Remember me</label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary btn-block btn-lg">
+                <i class="fas fa-sign-in-alt"></i> Sign In
+            </button>
+        </form>
+        
+        <div class="auth-footer">
+            <p class="mb-1"><strong>Demo Credentials:</strong></p>
+            <p class="mb-0">Admin: admin@hrms.com / admin123</p>
+            <p>Employee: john.doe@hrms.com / employee123</p>
+        </div>
+    </div>
+</div>

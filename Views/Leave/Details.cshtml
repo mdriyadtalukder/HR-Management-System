@@ -1,0 +1,324 @@
+@model HRManagementSystem.Models.LeaveRequest
+
+@{
+    ViewData["Title"] = "Leave Request Details";
+    var days = (Model.EndDate - Model.StartDate).Days + 1;
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="page-header">
+    <div class="page-header-content">
+        <h1>
+            <i class="fas fa-file-alt"></i>
+            Leave Request Details
+        </h1>
+        <p>View leave application information</p>
+    </div>
+    <div class="page-header-actions">
+        @if (isAdmin)
+        {
+            <a asp-action="Index" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to List
+            </a>
+        }
+        else
+        {
+            <a asp-action="MyLeaves" class="btn btn-secondary">
+                <i class="fas fa-arrow-left"></i> Back to My Leaves
+            </a>
+        }
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-info-circle"></i>
+                    Request Information
+                </h3>
+                <div class="card-actions">
+                    @if (Model.Status == "Pending")
+                    {
+                        <span class="badge badge-warning badge-lg">
+                            <i class="fas fa-clock"></i> Pending Approval
+                        </span>
+                    }
+                    else if (Model.Status == "Approved")
+                    {
+                        <span class="badge badge-success badge-lg">
+                            <i class="fas fa-check"></i> Approved
+                        </span>
+                    }
+                    else
+                    {
+                        <span class="badge badge-danger badge-lg">
+                            <i class="fas fa-times"></i> Rejected
+                        </span>
+                    }
+                </div>
+            </div>
+            <div class="card-body">
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Leave Type</label>
+                        <span class="badge badge-info badge-lg">@Model.LeaveType</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Duration</label>
+                        <span>@days day(s)</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Start Date</label>
+                        <span>
+                            <i class="fas fa-calendar text-primary"></i>
+                            @Model.StartDate.ToString("dddd, MMMM dd, yyyy")
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <label>End Date</label>
+                        <span>
+                            <i class="fas fa-calendar text-primary"></i>
+                            @Model.EndDate.ToString("dddd, MMMM dd, yyyy")
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Applied On</label>
+                        <span>
+                            <i class="fas fa-clock text-muted"></i>
+                            @Model.AppliedAt.ToString("MMMM dd, yyyy 'at' hh:mm tt")
+                        </span>
+                    </div>
+                    @if (Model.ApprovedAt.HasValue)
+                    {
+                        <div class="detail-item">
+                            <label>@(Model.Status == "Approved" ? "Approved" : "Rejected") On</label>
+                            <span>
+                                <i class="fas fa-check-circle text-muted"></i>
+                                @Model.ApprovedAt.Value.ToString("MMMM dd, yyyy 'at' hh:mm tt")
+                            </span>
+                        </div>
+                    }
+                </div>
+
+                <div class="mt-4">
+                    <label class="form-label"><strong>Reason for Leave</strong></label>
+                    <div class="reason-box">
+                        @Model.Reason
+                    </div>
+                </div>
+
+                @if (!string.IsNullOrEmpty(Model.AdminRemarks))
+                {
+                    <div class="mt-4">
+                        <label class="form-label"><strong>Admin Remarks</strong></label>
+                        <div class="reason-box @(Model.Status == "Approved" ? "bg-success-light" : "bg-danger-light")">
+                            @Model.AdminRemarks
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+
+        @if (isAdmin && Model.Status == "Pending")
+        {
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h3 class="card-title">
+                        <i class="fas fa-gavel"></i>
+                        Take Action
+                    </h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <form asp-action="Approve" asp-route-id="@Model.LeaveRequestId" method="post">
+                                <div class="form-group">
+                                    <label class="form-label">Remarks (Optional)</label>
+                                    <textarea name="remarks" class="form-control" rows="2" placeholder="Add any remarks for approval..."></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-success btn-block" onclick="return confirm('Are you sure you want to approve this leave request?');">
+                                    <i class="fas fa-check"></i> Approve Leave
+                                </button>
+                            </form>
+                        </div>
+                        <div class="col-md-6">
+                            <form asp-action="Reject" asp-route-id="@Model.LeaveRequestId" method="post">
+                                <div class="form-group">
+                                    <label class="form-label">Reason for Rejection</label>
+                                    <textarea name="remarks" class="form-control" rows="2" placeholder="Provide reason for rejection..." required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-danger btn-block" onclick="return confirm('Are you sure you want to reject this leave request?');">
+                                    <i class="fas fa-times"></i> Reject Leave
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    <div class="col-lg-4">
+        <div class="card">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-user"></i>
+                    Employee Information
+                </h3>
+            </div>
+            <div class="card-body text-center">
+                <div class="avatar avatar-lg mx-auto mb-3">
+                    @(Model.Employee?.FirstName?.Substring(0, 1))@(Model.Employee?.LastName?.Substring(0, 1))
+                </div>
+                <h4>@Model.Employee?.FirstName @Model.Employee?.LastName</h4>
+                <p class="text-muted mb-2">@Model.Employee?.Role</p>
+                <span class="badge badge-secondary">@Model.Employee?.Department?.Name</span>
+                
+                <hr>
+                
+                <div class="employee-contact">
+                    <div class="contact-item">
+                        <i class="fas fa-envelope"></i>
+                        <span>@Model.Employee?.Email</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-phone"></i>
+                        <span>@Model.Employee?.Phone</span>
+                    </div>
+                    <div class="contact-item">
+                        <i class="fas fa-id-badge"></i>
+                        <span>@Model.Employee?.EmployeeId</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Leave Calendar Preview -->
+        <div class="card mt-4">
+            <div class="card-header">
+                <h3 class="card-title">
+                    <i class="fas fa-calendar"></i>
+                    Leave Period
+                </h3>
+            </div>
+            <div class="card-body">
+                <div class="leave-period-visual">
+                    <div class="date-box">
+                        <span class="month">@Model.StartDate.ToString("MMM")</span>
+                        <span class="day">@Model.StartDate.Day</span>
+                        <span class="year">@Model.StartDate.Year</span>
+                    </div>
+                    <div class="period-arrow">
+                        <i class="fas fa-arrow-right"></i>
+                        <span>@days day(s)</span>
+                    </div>
+                    <div class="date-box">
+                        <span class="month">@Model.EndDate.ToString("MMM")</span>
+                        <span class="day">@Model.EndDate.Day</span>
+                        <span class="year">@Model.EndDate.Year</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .badge-lg {
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+    }
+    
+    .reason-box {
+        background: var(--bg-secondary);
+        padding: 1rem;
+        border-radius: 8px;
+        border-left: 4px solid var(--primary);
+    }
+    
+    .bg-success-light {
+        background: rgba(40, 167, 69, 0.1) !important;
+        border-left-color: var(--success) !important;
+    }
+    
+    .bg-danger-light {
+        background: rgba(220, 53, 69, 0.1) !important;
+        border-left-color: var(--danger) !important;
+    }
+    
+    .employee-contact {
+        text-align: left;
+    }
+    
+    .contact-item {
+        padding: 0.5rem 0;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+    }
+    
+    .contact-item i {
+        color: var(--primary);
+        width: 20px;
+    }
+    
+    .leave-period-visual {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+    
+    .date-box {
+        text-align: center;
+        background: var(--primary);
+        color: white;
+        padding: 1rem;
+        border-radius: 8px;
+        min-width: 80px;
+    }
+    
+    .date-box .month {
+        display: block;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+    }
+    
+    .date-box .day {
+        display: block;
+        font-size: 1.5rem;
+        font-weight: bold;
+    }
+    
+    .date-box .year {
+        display: block;
+        font-size: 0.75rem;
+    }
+    
+    .period-arrow {
+        text-align: center;
+        color: var(--text-muted);
+    }
+    
+    .period-arrow i {
+        display: block;
+        font-size: 1.25rem;
+        margin-bottom: 0.25rem;
+    }
+    
+    .period-arrow span {
+        font-size: 0.85rem;
+    }
+
+    @@media (max-width: 768px) {
+        .leave-period-visual {
+            flex-direction: column;
+        }
+        
+        .period-arrow i {
+            transform: rotate(90deg);
+        }
+    }
+</style>

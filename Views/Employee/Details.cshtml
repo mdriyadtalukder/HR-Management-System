@@ -1,0 +1,140 @@
+@model Employee
+@{
+    ViewData["Title"] = "Employee Details";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-user"></i> Employee Details</h2>
+        <div class="btn-group">
+            <a href="@Url.Action("Edit", new { id = Model.EmployeeId })" class="btn btn-primary btn-sm">
+                <i class="fas fa-edit"></i> Edit
+            </a>
+            <a href="@Url.Action("Index")" class="btn btn-outline btn-sm">
+                <i class="fas fa-arrow-left"></i> Back
+            </a>
+        </div>
+    </div>
+    <div class="card-body">
+        <!-- Profile Header -->
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 1.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border-color); margin-bottom: 1.5rem;">
+            <div class="user-avatar" style="width: 80px; height: 80px; font-size: 2rem;">
+                @Model.FirstName.Substring(0, 1)@Model.LastName.Substring(0, 1)
+            </div>
+            <div>
+                <h3 style="margin-bottom: 0.25rem;">@Model.FullName</h3>
+                <p class="text-muted mb-0">@Model.Email</p>
+                <div style="margin-top: 0.5rem;">
+                    <span class="badge @(Model.Role == "Admin" ? "badge-primary" : "badge-secondary")">@Model.Role</span>
+                    <span class="badge @(Model.IsActive ? "badge-success" : "badge-danger")">@(Model.IsActive ? "Active" : "Inactive")</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Details Grid -->
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label text-muted">Phone</label>
+                <p style="margin: 0; font-weight: 500;">@(Model.Phone ?? "Not specified")</p>
+            </div>
+            <div class="form-group">
+                <label class="form-label text-muted">Date of Birth</label>
+                <p style="margin: 0; font-weight: 500;">@(Model.DateOfBirth?.ToString("MMMM dd, yyyy") ?? "Not specified")</p>
+            </div>
+        </div>
+        
+        <div class="form-row">
+            <div class="form-group">
+                <label class="form-label text-muted">Department</label>
+                <p style="margin: 0; font-weight: 500;">@Model.Department?.Name</p>
+            </div>
+            <div class="form-group">
+                <label class="form-label text-muted">Hire Date</label>
+                <p style="margin: 0; font-weight: 500;">@Model.HireDate.ToString("MMMM dd, yyyy")</p>
+            </div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label text-muted">Address</label>
+            <p style="margin: 0; font-weight: 500;">@(Model.Address ?? "Not specified")</p>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Attendance -->
+@if (Model.Attendances?.Any() == true)
+{
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-calendar-check"></i> Recent Attendance</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Check In</th>
+                            <th>Check Out</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var att in Model.Attendances)
+                        {
+                            <tr>
+                                <td>@att.Date.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <span class="badge @(att.Status == "Present" ? "badge-success" : att.Status == "Absent" ? "badge-danger" : "badge-warning")">
+                                        @att.Status
+                                    </span>
+                                </td>
+                                <td>@att.CheckInTime?.ToString(@"hh\:mm")</td>
+                                <td>@att.CheckOutTime?.ToString(@"hh\:mm")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Recent Leave Requests -->
+@if (Model.LeaveRequests?.Any() == true)
+{
+    <div class="card mt-2">
+        <div class="card-header">
+            <h3 class="card-title"><i class="fas fa-calendar-minus"></i> Recent Leave Requests</h3>
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Dates</th>
+                            <th>Status</th>
+                            <th>Reason</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var leave in Model.LeaveRequests)
+                        {
+                            <tr>
+                                <td>@leave.LeaveType</td>
+                                <td>@leave.StartDate.ToString("MMM dd") - @leave.EndDate.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <span class="badge @(leave.Status == "Approved" ? "badge-success" : leave.Status == "Rejected" ? "badge-danger" : "badge-warning")">
+                                        @leave.Status
+                                    </span>
+                                </td>
+                                <td style="max-width: 200px; overflow: hidden; text-overflow: ellipsis;">@leave.Reason</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+}

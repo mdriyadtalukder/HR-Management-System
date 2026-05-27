@@ -1,0 +1,116 @@
+@model List<Department>
+@{
+    ViewData["Title"] = "Departments";
+    var employeeCounts = ViewBag.EmployeeCounts as Dictionary<int, int>;
+}
+
+<div class="card">
+    <div class="card-header">
+        <h2 class="card-title"><i class="fas fa-building"></i> Departments</h2>
+        <a href="@Url.Action("Create")" class="btn btn-primary btn-sm">
+            <i class="fas fa-plus"></i> Add Department
+        </a>
+    </div>
+    <div class="card-body" style="padding: 0;">
+        @if (Model.Any())
+        {
+            <!-- Desktop Table -->
+            <div class="table-responsive hidden-mobile">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Department</th>
+                            <th>Description</th>
+                            <th>Employees</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var dept in Model)
+                        {
+                            <tr>
+                                <td>
+                                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                        <div
+                                            style="width: 36px; height: 36px; border-radius: 0.5rem; background: var(--primary-color); color: #fff; display: flex; align-items: center; justify-content: center;">
+                                            <i class="fas fa-building"></i>
+                                        </div>
+                                        <span style="font-weight: 500;">@dept.Name</span>
+                                    </div>
+                                </td>
+                                <td style="max-width: 300px; overflow: hidden; text-overflow: ellipsis;">
+                                    @(dept.Description ?? "-")
+                                </td>
+                                <td>
+                                    <span class="badge badge-primary">
+                                        @(employeeCounts?.GetValueOrDefault(dept.DepartmentId) ?? 0) employees
+                                    </span>
+                                </td>
+                                <td>@dept.CreatedAt.ToString("MMM dd, yyyy")</td>
+                                <td>
+                                    <div class="btn-group">
+                                        <a href="@Url.Action("Details", new { id = dept.DepartmentId })"
+                                           class="btn btn-sm btn-outline" title="View">
+                                            <i class="fas fa-eye"></i>
+                                        </a>
+                                        <a href="@Url.Action("Edit", new { id = dept.DepartmentId })"
+                                           class="btn btn-sm btn-outline" title="Edit">
+                                            <i class="fas fa-edit"></i>
+                                        </a>
+                                        <a href="@Url.Action("Delete", new { id = dept.DepartmentId })"
+                                           class="btn btn-sm btn-outline" style="color: var(--danger-color);" title="Delete">
+                                            <i class="fas fa-trash"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Mobile Cards -->
+            <div class="hidden-desktop" style="padding: 1rem;">
+                @foreach (var dept in Model)
+                {
+                    <div class="mobile-table-card">
+                        <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.75rem;">
+                            <div
+                                style="width: 40px; height: 40px; border-radius: 0.5rem; background: var(--primary-color); color: #fff; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-building"></i>
+                            </div>
+                            <h4 style="margin: 0;">@dept.Name</h4>
+                        </div>
+                        <p class="text-muted mb-1" style="font-size: 0.875rem;">@(dept.Description ?? "No description")</p>
+                        <div class="card-row">
+                            <span class="label">Employees</span>
+                            <span class="badge badge-primary">@(employeeCounts?.GetValueOrDefault(dept.DepartmentId) ??
+                                                        0)</span>
+                            </div>
+                            <div class="btn-group mt-2" style="justify-content: flex-end;">
+                                <a href="@Url.Action("Details", new { id = dept.DepartmentId })"
+                                   class="btn btn-sm btn-outline">View</a>
+                                <a href="@Url.Action("Edit", new { id = dept.DepartmentId })"
+                                   class="btn btn-sm btn-primary">Edit</a>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        else
+            {
+                <div class="empty-state">
+                    <i class="fas fa-building"></i>
+                    <h3>No Departments Found</h3>
+                    <p>Create your first department to get started.</p>
+                    <a href="@Url.Action("Create")" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add Department
+                    </a>
+                </div>
+            }
+        </div>
+        <div class="card-footer">
+            <span class="text-muted">Total: @Model.Count departments</span>
+        </div>
+    </div>
