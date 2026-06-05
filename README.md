@@ -1,6 +1,76 @@
 # HR Management System
 
-A simple, fully responsive HR Management System built with ASP.NET Core MVC and MySQL.
+A fully responsive HR Management System built with ASP.NET Core MVC and MySQL.
+
+## 📸 Project Screenshots
+
+---
+
+### 🔐 Account Module
+
+#### Login Page
+
+![Login](https://i.ibb.co/x8BMHSgv/screencapture-localhost-5176-Account-Login-2026-06-05-13-53-15.png)
+
+#### Change Password
+
+![Change Password](https://i.ibb.co/ymqXYqkY/screencapture-localhost-5176-Account-Change-Password-2026-06-05-14-02-17.png)
+
+#### Profile Page
+
+![Profile](https://i.ibb.co/vvMcFCkx/screencapture-localhost-5176-Account-Profile-2026-06-05-14-02-05.png)
+
+---
+
+### 👨‍💼 Employee & Department
+
+#### Employee List
+
+![Employee](https://i.ibb.co/Q39YXG1p/screencapture-localhost-5176-Employee-2026-06-05-13-58-07.png)
+
+#### Department List
+
+![Department](https://i.ibb.co/601rG4bM/screencapture-localhost-5176-Department-2026-06-05-13-58-40.png)
+
+---
+
+### ⏱️ Attendance Module
+
+#### Attendance Dashboard
+
+![Attendance](https://i.ibb.co/5hMfrNg4/screencapture-localhost-5176-Attendance-2026-06-05-13-58-57.png)
+
+#### Mark Attendance
+
+![Mark Attendance](https://i.ibb.co/1f3F8ndk/screencapture-localhost-5176-Attendance-Mark-2026-06-05-13-59-55.png)
+
+#### Attendance History
+
+![Attendance History](https://i.ibb.co/VpC665dk/screencapture-localhost-5176-Attendance-History-2026-06-05-14-00-18.png)
+
+---
+
+### 📝 Leave Management
+
+#### Apply Leave
+
+![Apply Leave](https://i.ibb.co/wNx5qfMN/screencapture-localhost-5176-Leave-Apply-2026-06-05-14-00-32.png)
+
+#### My Leaves
+
+![My Leaves](https://i.ibb.co/0px5THsH/screencapture-localhost-5176-Leave-My-Leaves-2026-06-05-14-01-26.png)
+
+#### Pending Leaves (Admin)
+
+![Pending Leaves](https://i.ibb.co/GvKW3BBm/screencapture-localhost-5176-Leave-Pending-2026-06-05-13-59-32.png)
+
+---
+
+### 🏠 Dashboard
+
+#### Home Page
+
+![Dashboard](https://i.ibb.co/HT1rVV7p/screencapture-localhost-5176-2026-06-05-13-54-41.png)
 
 ## Features
 
@@ -30,7 +100,7 @@ A simple, fully responsive HR Management System built with ASP.NET Core MVC and 
 
 ## Prerequisites
 
-- .NET 8.0 SDK
+- .NET 10.0 SDK
 - MySQL Server 8.0+
 - Visual Studio 2022 / VS Code
 

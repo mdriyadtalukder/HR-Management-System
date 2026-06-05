@@ -205,3 +205,4 @@ F:\Programming\C#\projects(.NET)\HRManagementSystem\obj\Debug\net10.0\HRManageme
 F:\Programming\C#\projects(.NET)\HRManagementSystem\obj\Debug\net10.0\ref\HRManagementSystem.dll
 F:\Programming\C#\projects(.NET)\HRManagementSystem\obj\Debug\net10.0\compressed\rc2mas2ox4-{0}-lensl7v4ty-lensl7v4ty.gz
 F:\Programming\C#\projects(.NET)\HRManagementSystem\obj\Debug\net10.0\compressed\m5n97izmae-{0}-92ou6vk9t5-92ou6vk9t5.gz
+F:\Programming\C#\projects(.NET)\HRManagementSystem\obj\Debug\net10.0\HRManagementSystem.sourcelink.json
